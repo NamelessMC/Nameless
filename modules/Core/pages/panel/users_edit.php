@@ -171,8 +171,10 @@ if (Input::exists()) {
                 'timezone' => $language->get('general', 'invalid_timezone'),
             ]);
 
-            // Only groups the logged in user can assign are added or removed, any other groups the user has are kept
+            // Only groups the logged in user can assign are added or removed
             $form_groups = array_filter($_POST['groups'] ?? [], static fn ($group_id) => in_array($group_id, $assignable_group_ids));
+            // Groups the logged in user can't assign are left untouched in the DB (they're disabled in the form so never posted),
+            // we only need them here to check the user will still have at least one group after saving
             $kept_groups = array_filter($view_user->getAllGroupIds(), static fn ($group_id) => !in_array($group_id, $assignable_group_ids));
 
             // Will the user have any groups after saving
