@@ -13,7 +13,7 @@ if (isset($_GET['do'])) {
 
 if (isset($_GET['step'])) {
     $step = strtolower($_GET['step']);
-    if (!file_exists(__DIR__ . '/steps/' . $step . '.php')) {
+    if (!preg_match('/^[a-z_]+$/', $step) || !file_exists(__DIR__ . '/steps/' . $step . '.php')) {
         $error = 'Unknown step.';
     }
 }
