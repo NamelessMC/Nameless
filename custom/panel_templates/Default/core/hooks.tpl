@@ -51,6 +51,22 @@
                             <!-- Success and Error Alerts -->
                             {include file='includes/alerts.tpl'}
 
+                            <form id="hookSettings" action="" method="post">
+                                <div class="form-group custom-control custom-switch">
+                                    <input type="hidden" name="allow_private_urls" value="0">
+                                    <input name="allow_private_urls" id="InputAllowPrivateUrls" type="checkbox"
+                                        class="custom-control-input" {if $ALLOW_PRIVATE_URLS_VALUE}
+                                        checked{/if} value="1">
+                                    <label class="custom-control-label" for="InputAllowPrivateUrls">
+                                        {$ALLOW_PRIVATE_URLS}
+                                    </label>
+                                    <span class="badge badge-info"><i class="fas fa-question-circle"
+                                            data-container="body" data-toggle="popover" data-placement="top"
+                                            title="{$INFO}" data-content="{$ALLOW_PRIVATE_URLS_INFO}"></i></span>
+                                </div>
+                                <input type="hidden" name="token" value="{$TOKEN}">
+                            </form>
+
                             {if count($HOOKS_LIST)}
                             <div class="table-responsive">
                                 <table class="table table-borderless table-striped">
@@ -134,6 +150,10 @@
             $('#deleteForm').attr('action', id);
             $('#deleteModal').modal().show();
         }
+
+        $('#InputAllowPrivateUrls').on('change', function () {
+            $('#hookSettings').submit();
+        });
     </script>
 
 </body>

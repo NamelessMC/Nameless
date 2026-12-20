@@ -257,6 +257,55 @@ class HttpUtils
         return null;
     }
 
+    /**
+     * Determine whether a URL is suitable to be used as a webhook URL.
+     * This is best-effort hardening only: the check happens when the URL is saved, so it cannot prevent DNS rebinding.
+     *
+     * @param  string $url           URL to check
+     * @param  bool   $allow_private Whether URLs pointing to private or reserved addresses are allowed
+     * @return bool   Whether the URL is valid
+     */
+    public static function isValidWebhookUrl(string $url, bool $allow_private = false): bool
+    {
+        if (!filter_var($url, FILTER_VALIDATE_URL)) {
+            return false;
+        }
+
+        $scheme = parse_url($url, PHP_URL_SCHEME);
+        if (!in_array(strtolower($scheme), ['http', 'https'], true)) {
+            return false;
+        }
+
+        if ($allow_private) {
+            return true;
+        }
+
+        // IPv6 hosts are returned wrapped in square brackets
+        $host = trim(parse_url($url, PHP_URL_HOST), '[]');
+
+        if (filter_var($host, FILTER_VALIDATE_IP)) {
+            $ips = [$host];
+        } else {
+            // Check both A and AAAA records, as the HTTP client may connect using either
+            $ips = gethostbynamel($host) ?: [];
+            foreach (@dns_get_record($host, DNS_AAAA) ?: [] as $record) {
+                $ips[] = $record['ipv6'];
+            }
+        }
+
+        if (!count($ips)) {
+            return false;
+        }
+
+        foreach ($ips as $ip) {
+            if (IpUtils::isPrivateIp($ip)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public static function getIpCountry(?string $ip): string
     {
         if (!$ip || in_array($ip, ['localhost', '127.0.0.1', '::1'])) {
