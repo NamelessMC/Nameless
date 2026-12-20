@@ -41,6 +41,24 @@ if (!Token::check()) {
     die('Invalid token');
 }
 
+// Uploads that come from the StaffCP image and avatar pages need the same permissions as those pages
+$admin_types = [
+    'background' => 'admincp.styles.images',
+    'template_banner' => 'admincp.styles.images',
+    'logo' => 'admincp.styles.images',
+    'favicon' => 'admincp.styles.images',
+    'og_image' => 'admincp.styles.images',
+    'default_avatar' => 'admincp.core.avatars',
+];
+
+if (
+    isset($admin_types[$_POST['type']])
+    && (!$user->canViewStaffCP() || !$user->isAdmLoggedIn() || !$user->hasPermission($admin_types[$_POST['type']]))
+) {
+    http_response_code(\Symfony\Component\HttpFoundation\Response::HTTP_FORBIDDEN);
+    die('Insufficient permissions');
+}
+
 $image_extensions = ['jpg', 'png', 'jpeg', 'webp'];
 
 if ($user->hasPermission('usercp.gif_avatar')) {
