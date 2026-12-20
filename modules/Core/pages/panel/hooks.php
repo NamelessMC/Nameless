@@ -32,6 +32,17 @@ require_once ROOT_PATH . '/core/templates/backend_init.php';
 if (!isset($_GET['action'])) {
     // View all hooks
 
+    if (Input::exists()) {
+        if (Token::check()) {
+            Settings::set('webhooks_allow_private_urls', Input::get('allow_private_urls') === '1' ? '1' : '0');
+            Session::flash('admin_hooks', $language->get('admin', 'hook_settings_updated'));
+        } else {
+            Session::flash('admin_hooks_error', $language->get('general', 'invalid_token'));
+        }
+
+        Redirect::to(URL::build('/panel/core/hooks'));
+    }
+
     $hooks_query = DB::getInstance()->orderAll('hooks', 'id', 'ASC')->results();
     $hooks_array = [];
     if (count($hooks_query)) {
@@ -50,6 +61,10 @@ if (!isset($_GET['action'])) {
         'NEW_HOOK' => $language->get('admin', 'new_hook'),
         'NEW_HOOK_LINK' => URL::build('/panel/core/hooks/', 'action=new'),
         'HOOKS_LIST' => $hooks_array,
+        'ALLOW_PRIVATE_URLS' => $language->get('admin', 'hooks_allow_private_urls'),
+        'ALLOW_PRIVATE_URLS_INFO' => $language->get('admin', 'hooks_allow_private_urls_info'),
+        'ALLOW_PRIVATE_URLS_VALUE' => Settings::get('webhooks_allow_private_urls') === '1',
+        'INFO' => $language->get('general', 'info'),
         'ARE_YOU_SURE' => $language->get('general', 'are_you_sure'),
         'CONFIRM_DELETE_HOOK' => $language->get('admin', 'delete_hook'),
         'YES' => $language->get('general', 'yes'),
@@ -81,7 +96,9 @@ if (!isset($_GET['action'])) {
                         'hook_url' => $language->get('admin', 'invalid_hook_url')
                     ]);
 
-                    if ($validation->passed()) {
+                    if ($validation->passed() && !HttpUtils::isValidWebhookUrl($_POST['hook_url'], Settings::get('webhooks_allow_private_urls') === '1')) {
+                        $errors[] = $language->get('admin', 'invalid_hook_url');
+                    } elseif ($validation->passed()) {
                         $events = [];
                         if (isset($_POST['events']) && count($_POST['events'])) {
                             foreach ($_POST['events'] as $event => $value) {
@@ -168,7 +185,9 @@ if (!isset($_GET['action'])) {
                         'hook_url' => $language->get('admin', 'invalid_hook_url')
                     ]);
 
-                    if ($validation->passed()) {
+                    if ($validation->passed() && !HttpUtils::isValidWebhookUrl($_POST['hook_url'], Settings::get('webhooks_allow_private_urls') === '1')) {
+                        $errors[] = $language->get('admin', 'invalid_hook_url');
+                    } elseif ($validation->passed()) {
                         $events = [];
                         if (isset($_POST['events']) && count($_POST['events'])) {
                             foreach ($_POST['events'] as $event => $value) {
