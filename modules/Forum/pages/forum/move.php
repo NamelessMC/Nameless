@@ -46,9 +46,9 @@ if ($forum->canModerateForum($forum_id, $user->getAllGroupIds())) {
                 ]
             ]);
 
-            // Ensure forum we're moving to exists
+            // Ensure forum we're moving to exists and the user can moderate it
             $forum_moving_to = DB::getInstance()->get('forums', ['id', Input::get('forum')])->results();
-            if (!count($forum_moving_to)) {
+            if (!count($forum_moving_to) || !$forum->canModerateForum($forum_moving_to[0]->id, $user->getAllGroupIds())) {
                 Redirect::to(URL::build('/forum'));
             }
 
@@ -114,7 +114,7 @@ foreach ($categories as $category) {
                 continue;
             }
 
-            if ($item->id !== $forum_id) {
+            if ($item->id !== $forum_id && $forum->canModerateForum($item->id, $user->getAllGroupIds())) {
                 $to_add = new stdClass();
                 $to_add->id = Output::getClean($item->id);
                 $to_add->forum_title = Output::getClean($item->forum_title);
@@ -127,7 +127,9 @@ foreach ($categories as $category) {
 
             if (count($subforums)) {
                 foreach ($subforums as $subforum) {
-                    $template_forums[] = $subforum;
+                    if ($forum->canModerateForum($subforum->id, $user->getAllGroupIds())) {
+                        $template_forums[] = $subforum;
+                    }
                 }
             }
         }
