@@ -69,7 +69,8 @@ if ($_POST['type'] === 'favicon') {
     $image_extensions[] = 'ico';
 }
 
-$name = explode('.', $_FILES['file']['name'])[0];
+// Only allow safe characters in the stored name, falls back to a random name if empty
+$name = preg_replace('/[^A-Za-z0-9_-]/', '', pathinfo(basename($_FILES['file']['name']), PATHINFO_FILENAME));
 
 $image = (new \Bulletproof\Image($_FILES))
         ->setSize(1, 2097152 /* 2MB */)
